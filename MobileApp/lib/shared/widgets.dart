@@ -172,8 +172,14 @@ class ActionButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
     style: FilledButton.styleFrom(
+      backgroundColor: const Color(0xFF087A4B),
+      foregroundColor: Colors.white,
+      disabledBackgroundColor: const Color(0xFF087A4B).withValues(alpha: .55),
+      disabledForegroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       minimumSize: const Size.fromHeight(54),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      elevation: 0,
     ),
     child: Row(
       mainAxisAlignment: MainAxisAlignment.center,

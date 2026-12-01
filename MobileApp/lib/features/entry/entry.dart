@@ -260,7 +260,10 @@ class _OnboardingState extends State<Onboarding> {
                                 duration: _motion(context, 260),
                                 layoutBuilder: (current, previous) => Stack(
                                   alignment: Alignment.topLeft,
-                                  children: [...previous, if (current != null) current],
+                                  children: [
+                                    ...previous,
+                                    if (current != null) current,
+                                  ],
                                 ),
                                 transitionBuilder: (child, animation) =>
                                     FadeTransition(
@@ -336,7 +339,9 @@ class _OnboardingState extends State<Onboarding> {
                               SizedBox(
                                 width: double.infinity,
                                 child: ActionButton(
-                                  i == images.length - 1 ? 'Get started' : 'Next',
+                                  i == images.length - 1
+                                      ? 'Get started'
+                                      : 'Next',
                                   _next,
                                 ),
                               ),
@@ -405,6 +410,7 @@ class AuthScreen extends StatefulWidget {
 class _AuthScreenState extends State<AuthScreen> {
   final phone = TextEditingController(), code = TextEditingController();
   final codeFocus = FocusNode();
+  final phoneFocus = FocusNode();
   final form = GlobalKey<FormState>();
   bool otp = false, acceptedTerms = false;
   String? consentError;
@@ -422,7 +428,19 @@ class _AuthScreenState extends State<AuthScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    phoneFocus.addListener(_phoneFocusChanged);
+  }
+
+  void _phoneFocusChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    phoneFocus.removeListener(_phoneFocusChanged);
+    phoneFocus.dispose();
     phone.dispose();
     code.dispose();
     codeFocus.dispose();
@@ -489,8 +507,7 @@ class _AuthScreenState extends State<AuthScreen> {
         await LegalAcknowledgementStore().record(verifiedPhone, content);
       }
     } catch (_) {
-      app.error =
-          'Unable to save the local legal acknowledgement. Please retry or contact support.';
+      app.error = 'Unable to save the local legal acknowledgement. Please retry or contact support.';
       app.notifyListeners();
     }
   }
@@ -498,138 +515,209 @@ class _AuthScreenState extends State<AuthScreen> {
   Future<void> resend() async {
     if (await widget.app.sendOtp(submittedPhone) && mounted) {
       countdown();
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('A new code is on its way.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('A new code is on its way.')),
+      );
     }
   }
 
-  Widget _phoneField(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      SizedBox(
-        width: 128,
-        child: DropdownButtonFormField<String>(
-          isExpanded: true,
-          initialValue: prefix,
-          borderRadius: BorderRadius.circular(14),
-          decoration: _premiumInput(
-            context,
-            label: 'Country',
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 18,
+  Widget _phoneField(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final borderColor = phoneFocus.hasFocus
+        ? scheme.primary
+        : consentError != null
+        ? scheme.error
+        : const Color(0xFFE5E7EB);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: borderColor,
+          width: phoneFocus.hasFocus ? 2 : 1,
+        ),
+        boxShadow: phoneFocus.hasFocus
+            ? [
+                BoxShadow(
+                  color: const Color(0xFF087A4B).withValues(alpha: .08),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 118,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButtonFormField<String>(
+                isExpanded: true,
+                initialValue: prefix,
+                borderRadius: BorderRadius.circular(14),
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 12),
+                ),
+                selectedItemBuilder: (_) => [
+                  for (final c in _countries)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${c.$2}  ${c.$1}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ),
+                ],
+                items: [
+                  for (final c in _countries)
+                    DropdownMenuItem(
+                      value: c.$1,
+                      child: Text('${c.$2}  ${c.$3} (${c.$1})'),
+                    ),
+                ],
+                onChanged: widget.app.busy
+                    ? null
+                    : (v) => setState(() => prefix = v!),
+              ),
             ),
           ),
-          selectedItemBuilder: (_) => [
-            for (final c in _countries)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text('${c.$2} ${c.$1}'),
+          Container(width: 1, height: 30, color: const Color(0xFFE5E7EB)),
+          Expanded(
+            child: TextFormField(
+              controller: phone,
+              focusNode: phoneFocus,
+              readOnly: widget.app.busy,
+              keyboardType: TextInputType.phone,
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => send(),
+              inputFormatters: const [_PhoneGroupFormatter()],
+              autofillHints: const [AutofillHints.telephoneNumberNational],
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(letterSpacing: 0.5),
+              decoration: const InputDecoration(
+                labelText: 'Phone number',
+                hintText: '77 123 4567',
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                fillColor: Colors.transparent,
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 18,
                 ),
               ),
-          ],
-          items: [
-            for (final c in _countries)
-              DropdownMenuItem(
-                value: c.$1,
-                child: Text('${c.$2}  ${c.$3} (${c.$1})'),
-              ),
-          ],
-          onChanged: widget.app.busy
-              ? null
-              : (v) => setState(() => prefix = v!),
-        ),
-      ),
-      const SizedBox(width: 8),
-      Expanded(
-        child: TextFormField(
-          controller: phone,
-          readOnly: widget.app.busy,
-          keyboardType: TextInputType.phone,
-          textInputAction: TextInputAction.done,
-          onFieldSubmitted: (_) => send(),
-          inputFormatters: const [_PhoneGroupFormatter()],
-          autofillHints: const [AutofillHints.telephoneNumberNational],
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(letterSpacing: 0.5),
-          decoration: _premiumInput(
-            context,
-            label: 'Phone number',
-            hint: '77 123 4567',
+              validator: (value) {
+                final digits = (value ?? '')
+                    .replaceAll(RegExp(r'\D'), '')
+                    .replaceFirst(RegExp(r'^0+'), '');
+                return prefix == '+263'
+                    ? (RegExp(r'^7\d{8}$').hasMatch(digits)
+                          ? null
+                          : 'Enter a 9-digit Zimbabwean number.')
+                    : (digits.length >= 7 &&
+                              digits.length + prefix.length - 1 <= 15
+                          ? null
+                          : 'Enter a valid phone number.');
+              },
+            ),
           ),
-          validator: (value) {
-            final digits = (value ?? '')
-                .replaceAll(RegExp(r'\D'), '')
-                .replaceFirst(RegExp(r'^0+'), '');
-            return prefix == '+263'
-                ? (RegExp(r'^7\d{8}$').hasMatch(digits)
-                      ? null
-                      : 'Enter a 9-digit Zimbabwean number.')
-                : (digits.length >= 7 && digits.length + prefix.length - 1 <= 15
-                      ? null
-                      : 'Enter a valid phone number.');
-          },
-        ),
+        ],
       ),
-    ],
-  );
+    );
+  }
 
   Widget _consent(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return FutureBuilder<LegalContent>(
       future: legalContent,
-      builder: (context, snapshot) => Container(
-        padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
+      builder: (context, snapshot) => AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainerLow,
+          color: const Color(0xFFF3FAF6),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: consentError != null ? scheme.error : scheme.outlineVariant,
+            color: consentError != null
+                ? scheme.error
+                : const Color(0xFFB9DEC9),
           ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Semantics(
                   label: 'Accept Terms and Conditions',
-                  child: Checkbox(
-                    value: acceptedTerms,
-                    onChanged: widget.app.busy || !snapshot.hasData
-                        ? null
-                        : (value) => setState(() {
-                            acceptedTerms = value ?? false;
-                            consentError = null;
-                          }),
+                  child: Transform.scale(
+                    scale: .9,
+                    child: Checkbox(
+                      value: acceptedTerms,
+                      activeColor: const Color(0xFF087A4B),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                      side: const BorderSide(color: Color(0xFF087A4B)),
+                      onChanged: widget.app.busy || !snapshot.hasData
+                          ? null
+                          : (value) => setState(() {
+                              acceptedTerms = value ?? false;
+                              consentError = null;
+                            }),
+                    ),
                   ),
                 ),
                 Expanded(
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        snapshot.data?.status == 'published'
-                            ? 'I agree to the'
-                            : 'I acknowledge the draft',
-                      ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          minimumSize: const Size(0, 36),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          snapshot.data?.status == 'published'
+                              ? 'I agree to the'
+                              : 'I acknowledge the draft',
+                          style: const TextStyle(
+                            color: Color(0xFF111827),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                        onPressed: () => openPage(
-                          context,
-                          const LegalPage(documentId: 'terms'),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: const Color(0xFF087A4B),
+                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            minimumSize: const Size(0, 36),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          onPressed: () => openPage(
+                            context,
+                            const LegalPage(documentId: 'terms'),
+                          ),
+                          child: const Text('Terms & Conditions'),
                         ),
-                        child: const Text('Terms & Conditions'),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.only(top: 10, left: 2),
+                  child: Icon(
+                    Icons.verified_user_outlined,
+                    size: 20,
+                    color: Color(0xFF087A4B),
                   ),
                 ),
               ],
@@ -665,9 +753,8 @@ class _AuthScreenState extends State<AuthScreen> {
       Flexible(
         child: Text(
           remaining > 0 ? 'Didn’t get a code?' : 'Still waiting?',
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       ),
       TextButton(
@@ -703,16 +790,18 @@ class _AuthScreenState extends State<AuthScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const _RegistrationBrand(),
+                      const Center(child: _RegistrationBrand()),
                       if (!otp && !keyboardVisible)
                         const Padding(
-                          padding: EdgeInsets.only(top: 14),
+                          padding: EdgeInsets.only(top: 16),
                           child: _RegistrationHero(),
                         ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
                       Text(
                         otp ? 'Verify your number' : 'Get started with Trivia',
-                        style: headline,
+                        style: headline?.copyWith(
+                          color: const Color(0xFF111827),
+                        ),
                       ),
                       const SizedBox(height: 8),
                       if (otp)
@@ -781,7 +870,14 @@ class _AuthScreenState extends State<AuthScreen> {
                             context,
                             const LegalPage(documentId: 'privacy'),
                           ),
-                          child: const Text('Privacy Policy'),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text('Privacy Policy'),
+                              SizedBox(width: 4),
+                              Icon(Icons.arrow_forward, size: 16),
+                            ],
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1141,7 +1237,9 @@ class _ProfileSetupState extends State<ProfileSetup> {
                           last.text.trim(),
                           email.text.trim(),
                         );
-                        if (ok && context.mounted && Navigator.canPop(context)) {
+                        if (ok &&
+                            context.mounted &&
+                            Navigator.canPop(context)) {
                           Navigator.pop(context);
                         }
                       }

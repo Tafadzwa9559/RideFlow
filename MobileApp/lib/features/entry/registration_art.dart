@@ -7,53 +7,107 @@ class _RegistrationBrand extends StatelessWidget {
   Widget build(BuildContext context) => const Brand();
 }
 
-class _RegistrationHero extends StatelessWidget {
+class _RegistrationHero extends StatefulWidget {
   const _RegistrationHero();
+
+  @override
+  State<_RegistrationHero> createState() => _RegistrationHeroState();
+}
+
+class _RegistrationHeroState extends State<_RegistrationHero>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _fade;
+  late final Animation<Offset> _slide;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    _fade = CurvedAnimation(parent: _controller, curve: Curves.easeOut);
+    _slide = Tween<Offset>(
+      begin: const Offset(0, .08),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: LayoutBuilder(
-      builder: (context, constraints) => SizedBox(
-        height: (constraints.maxWidth * .41).clamp(100.0, 175.0),
-        child: ClipRRect(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(36),
-            topRight: Radius.circular(18),
-            bottomRight: Radius.circular(36),
-            bottomLeft: Radius.circular(18),
-          ),
-          child: ColoredBox(
-            color: darkGreen,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: Image.asset(
-                      'assets/images/registration/harare-640.webp',
+      builder: (context, constraints) {
+        final height = (constraints.maxWidth * .48).clamp(150.0, 210.0);
+        return FadeTransition(
+          opacity: _fade,
+          child: SlideTransition(
+            position: _slide,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: SizedBox(
+                height: height,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/onboarding/trivia_onboarding_2.png',
                       fit: BoxFit.cover,
-                      alignment: const Alignment(0, -.35),
+                      alignment: const Alignment(0, -.28),
                     ),
-                  ),
-                  const SizedBox(
-                    width: 3,
-                    child: ColoredBox(color: triviaOrange),
-                  ),
-                  Expanded(
-                    flex: 5,
-                    child: Image.asset(
-                      'assets/images/registration/city-car-640.webp',
-                      fit: BoxFit.cover,
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x22075C3B), Color(0xD9075C3B)],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      left: 18,
+                      right: 18,
+                      bottom: 16,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Drive with Trivia',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              height: 1.1,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -.4,
+                            ),
+                          ),
+                          SizedBox(height: 5),
+                          Text(
+                            'Turn your journey into opportunity',
+                            style: TextStyle(
+                              color: Color(0xFFF3FAF6),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     ),
   );
 }
@@ -111,7 +165,7 @@ class _SkylinePainter extends CustomPainter {
         ..moveTo(68, 17)
         ..quadraticBezierTo(84, 14, 99, 20),
       Paint()
-        ..color = triviaOrange
+        ..color = darkGreen
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.4,
     );
