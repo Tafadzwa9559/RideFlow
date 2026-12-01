@@ -371,12 +371,34 @@ class AppController extends ChangeNotifier {
     await _refreshAfterRideChange();
   });
   Future<bool> accept(DriverOffer offer) => perform(() async {
+    final current = ride;
+    if (current == null || current.status != RideStatus.searching) {
+      throw StateError('This ride no longer accepts driver offers.');
+    }
     ride = (await repository.accept(
-      ride!.id,
+      current.id,
       offer.id,
       expectedFare: offer.cents,
     )).copy(driver: offer);
     offers = [];
+    await _refreshAfterRideChange();
+  });
+  Future<bool> respondToRideRequest(
+    Ride request, {
+    required bool counter,
+    int? cents,
+  }) => perform(() async {
+    if (request.status != RideStatus.searching) {
+      throw StateError('This ride request is no longer available.');
+    }
+    if (counter) {
+      if (cents == null) {
+        throw StateError('Enter a valid counteroffer fare.');
+      }
+      await repository.counteroffer(request.id, cents);
+    } else {
+      await repository.acceptFare(request.id);
+    }
     await _refreshAfterRideChange();
   });
   Future<bool> transition(RideStatus status) => perform(() async {

@@ -675,12 +675,14 @@ class _DriverRequestsState extends State<DriverRequests> {
       }
       cents = parseFare(value);
     }
-    final ok = await widget.app.perform(
-      () => counter
-          ? widget.app.repository.counteroffer(r.id, cents)
-          : widget.app.repository.acceptFare(r.id),
+    final ok = await widget.app.respondToRideRequest(
+      r,
+      counter: counter,
+      cents: counter ? cents : null,
     );
     if (ok && mounted) {
+      await load();
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(

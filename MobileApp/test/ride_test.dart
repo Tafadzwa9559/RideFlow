@@ -38,49 +38,60 @@ class _LocationRepository extends TestRepository {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUp(() => FlutterSecureStorage.setMockInitialValues({}));
-  test('Driver GPS uses the backend coordinate precision and rejects stale fixes', () async {
-    final repo = _LocationRepository();
-    final app = AppController(repo);
-    addTearDown(app.dispose);
-    await app.verify('+263771234567', '123456');
-    app.online = true;
-    Position fix(DateTime time) => Position(
-      latitude: -17.822512345,
-      longitude: 31.045698765,
-      timestamp: time,
-      accuracy: 4,
-      altitude: 0,
-      altitudeAccuracy: 0,
-      heading: 0,
-      headingAccuracy: 0,
-      speed: 0,
-      speedAccuracy: 0,
-    );
-    await app.publishPosition(fix(DateTime.now().subtract(const Duration(minutes: 2))));
-    expect(repo.location, isNull);
-    await app.publishPosition(fix(DateTime.now()));
-    expect(repo.location, {'latitude': '-17.822512', 'longitude': '31.045699'});
-  });
+  test(
+    'Driver GPS uses the backend coordinate precision and rejects stale fixes',
+    () async {
+      final repo = _LocationRepository();
+      final app = AppController(repo);
+      addTearDown(app.dispose);
+      await app.verify('+263771234567', '123456');
+      app.online = true;
+      Position fix(DateTime time) => Position(
+        latitude: -17.822512345,
+        longitude: 31.045698765,
+        timestamp: time,
+        accuracy: 4,
+        altitude: 0,
+        altitudeAccuracy: 0,
+        heading: 0,
+        headingAccuracy: 0,
+        speed: 0,
+        speedAccuracy: 0,
+      );
+      await app.publishPosition(
+        fix(DateTime.now().subtract(const Duration(minutes: 2))),
+      );
+      expect(repo.location, isNull);
+      await app.publishPosition(fix(DateTime.now()));
+      expect(repo.location, {
+        'latitude': '-17.822512',
+        'longitude': '31.045699',
+      });
+    },
+  );
 
-  test('A cancellation event received during sync refreshes the terminal ride', () async {
-    final repo = _DelayedActiveRide();
-    final app = AppController(repo);
-    addTearDown(app.dispose);
-    await app.verify('+263771234567', '123456');
-    await app.book(demoPlaces[0], demoPlaces[1], 'Standard', 500);
-    final blocked = Completer<void>();
-    repo.hold = blocked;
-    final startReads = repo.reads;
-    final firstSync = app.sync();
-    await repo.waiting.future;
-    await repo.transition(app.ride!.id, RideStatus.cancelled);
-    final eventSync = app.sync();
-    blocked.complete();
-    await Future.wait([firstSync, eventSync]);
-    expect(repo.reads - startReads, 2);
-    expect(app.ride?.status, RideStatus.cancelled);
-    expect(app.offers, isEmpty);
-  });
+  test(
+    'A cancellation event received during sync refreshes the terminal ride',
+    () async {
+      final repo = _DelayedActiveRide();
+      final app = AppController(repo);
+      addTearDown(app.dispose);
+      await app.verify('+263771234567', '123456');
+      await app.book(demoPlaces[0], demoPlaces[1], 'Standard', 500);
+      final blocked = Completer<void>();
+      repo.hold = blocked;
+      final startReads = repo.reads;
+      final firstSync = app.sync();
+      await repo.waiting.future;
+      await repo.transition(app.ride!.id, RideStatus.cancelled);
+      final eventSync = app.sync();
+      blocked.complete();
+      await Future.wait([firstSync, eventSync]);
+      expect(repo.reads - startReads, 2);
+      expect(app.ride?.status, RideStatus.cancelled);
+      expect(app.offers, isEmpty);
+    },
+  );
 
   test('Fare parsing uses cents and rejects invalid input', () {
     expect(parseFare('12.3'), 1230);
@@ -229,6 +240,21 @@ void main() {
       app.dispose();
     },
   );
+  test('Driver counteroffer can be selected by the passenger', () async {
+    final repo = TestRepository();
+    await repo.verifyOtp('+263771234567', '123456');
+    await repo.applyDriver({}, {});
+    await repo.approveSimulation();
+    await repo.availability(true);
+    await repo.request(demoPlaces[0], demoPlaces[1], 'Standard', 500);
+
+    final request = (await repo.requests()).first;
+    await repo.counteroffer(request.id, 750);
+    final selected = await repo.simulatePassengerSelection(request, 750);
+
+    expect(selected.status, RideStatus.assigned);
+    expect(selected.agreedCents, 750);
+  });
 }
 
 class OfflineFailureRepository extends TestRepository {
