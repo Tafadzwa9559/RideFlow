@@ -1,0 +1,569 @@
+/* Trivia public-site colours (green theme).
+   Import LAST in main.tsx (after `import App`) so it loads after marketing.css. */
+.marketing {
+  --tv-green: #10b981;
+  --tv-green-deep: #064e3b;
+  --tv-yellow: #ffc72c;
+  --tv-red: #e03a3e;
+  --tv-mint: #ecfdf5;
+  --tv-flag: linear-gradient(90deg, var(--tv-green) 0 33.3%, var(--tv-yellow) 33.3% 66.6%, var(--tv-red) 66.6% 100%);
+  /* soft green wash behind the top of every page */
+  background: linear-gradient(180deg, #d9f7e8 0, #ecfdf5 380px, #ffffff 760px);
+}
+
+/* Flag stripe across the very top and above the footer, and under the hero */
+.marketing::before {
+  content: "";
+  display: block;
+  height: 6px;
+  background: var(--tv-flag);
+}
+.marketing .introduction-editorial {
+  border-top: 4px solid transparent;
+  border-image: var(--tv-flag) 1;
+}
+.marketing .site-footer {
+  background: #ecfdf5;
+  border-top: 6px solid transparent;
+  border-image: var(--tv-flag) 1;
+}
+
+/* Logo text (top-left) in brand green */
+.marketing .nav-wordmark,
+.marketing .site-nav .nav-wordmark {
+  color: var(--tv-green) !important;
+}
+.marketing .nav-wordmark span {
+  color: var(--tv-green-deep) !important; /* the full stop: deep green so it still stands out */
+}
+
+/* Headlines in deep green, labels in brand green */
+.marketing.marketing :is(h1, h2) { color: var(--tv-green-deep); }
+.marketing.marketing.marketing :is(.site-eyebrow, .editorial-label) {
+  color: #047857;
+  font-weight: 600;
+}
+
+/* Every soft band is mint green */
+.marketing .site-soft { background: var(--tv-mint); }
+
+/* Step numbers: green circles in three shades */
+.marketing .concise-steps > li > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--tv-green-deep);
+}
+.marketing .concise-steps > li:nth-child(3n + 1) > span { background: #d1fae5; }
+.marketing .concise-steps > li:nth-child(3n + 2) > span { background: #a7f3d0; }
+.marketing .concise-steps > li:nth-child(3n) > span { background: #6ee7b7; }
+
+/* Value dots under "A little more freedom" */
+.marketing .intro-values > span::before { width: 9px; height: 9px; background: var(--tv-green); }
+.marketing .intro-values > span:nth-child(2)::before { background: #34d399; }
+.marketing .intro-values > span:nth-child(3)::before { background: #059669; }
+
+/* Ride categories: green accent lines */
+.marketing .category-editorial article strong { color: #047857; }
+.marketing .category-editorial article > div { border-top: 4px solid var(--tv-green); margin-top: 18px; padding-top: 18px; }
+.marketing .category-editorial article:nth-child(2) > div { border-top-color: #34d399; }
+.marketing .category-editorial article:nth-child(3) > div { border-top-color: #059669; }
+
+/* Phone backdrop and download band */
+.marketing .phone-scene::before { background: #d1fae5; }
+.marketing .site-download-section {
+  background: linear-gradient(135deg, #ecfdf5, #c9f4de);
+  border-block: 0;
+}
+
+/* Green glow on button hover */
+.marketing :is(.site-button, .download-button):hover { box-shadow: 0 8px 22px #10b98145; }
+
+/* Frosted strip across the very top of the screen, in the gap ABOVE the floating
+   navbar, so words scrolling past there are blurred instead of looking cut off.
+   It is fixed to the viewport (not inside the header) and appears once you scroll. */
+.marketing::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 26px;               /* the gap above the bar; raise it if you still see sharp words */
+  z-index: 45;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 70%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 70%, transparent 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.marketing:has(.site-header.is-scrolled)::after {
+  opacity: 1;
+}
+
+/* ===== Inner pages: How It Works, Ride, Drive, Safety, About, Contact, Download, FAQ ===== */
+
+/* Page intro and dividers */
+.marketing .site-page-hero { border-bottom: 3px solid #a7f3d0; }
+.marketing .page-intro { border-bottom: 1px solid #d1fae5; }
+
+/* Feature rows (numbered points): green rule that darkens on hover, green numbers */
+.marketing .feature-rows > article { border-top: 3px solid #a7f3d0; transition: border-color 0.2s; }
+.marketing .feature-rows > article:hover { border-top-color: var(--tv-green); }
+.marketing.marketing .feature-rows > article > span { color: #047857; font-weight: 700; }
+
+/* Journey timeline */
+.marketing .journey-timeline li { border-top: 2px solid #a7f3d0; }
+.marketing.marketing .journey-timeline li > span { color: #047857; font-weight: 700; }
+
+/* Requirements and notes */
+.marketing .requirements-card { background: var(--tv-mint); border-color: #a7f3d0; }
+.marketing .plain-requirements li::marker { color: var(--tv-green); font-weight: 700; }
+.marketing .availability-note { background: var(--tv-mint); border-color: #a7f3d0; border-left: 4px solid var(--tv-green); }
+.marketing .support-boundary { border-top: 3px solid #a7f3d0; }
+
+/* About */
+.marketing .mission-editorial article { border-top: 3px solid var(--tv-green); }
+.marketing .mission-card { background: var(--tv-mint); }
+
+/* Contact form */
+.marketing .contact-form { border-color: #a7f3d0; border-top: 4px solid var(--tv-green); }
+.marketing .contact-form :is(input, select, textarea):focus { border-color: var(--tv-green); box-shadow: 0 0 0 3px #10b98122; }
+
+/* FAQ page */
+.marketing .site-faq-list .faq-item { border-bottom-color: #a7f3d0; }
+.marketing .faq-item h3 > button > span { color: var(--tv-green); }
+
+/* ===== Page-specific styling (written against PublicPages.tsx) ===== */
+
+/* Every inner-page header becomes a soft green panel */
+.marketing .page-intro {
+  background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 70%);
+  border: 1px solid #a7f3d0;
+  border-radius: 24px;
+  padding: 56px 48px;
+  margin-top: 24px;
+}
+.marketing .page-intro-split { padding-bottom: 56px; }
+
+/* Feature rows (Ride, Drive, Safety) become green cards with numbered badges */
+.marketing .feature-rows { gap: 20px; }
+.marketing .feature-rows > article {
+  background: var(--tv-mint);
+  border: 1px solid #a7f3d0;
+  border-top: 3px solid var(--tv-green);
+  border-radius: 14px;
+  padding: 26px 28px;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.marketing .site-soft .feature-rows > article { background: #fff; }
+.marketing .feature-rows > article:hover { box-shadow: 0 10px 28px #10b98122; }
+.marketing.marketing .feature-rows > article > span {
+  align-self: start;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: #047857;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* How It Works: passengers = mint card, drivers = deep green card */
+.marketing .journey-grid { gap: 28px; }
+.marketing .journey-grid > article {
+  border-radius: 18px;
+  padding: 36px;
+}
+.marketing .journey-grid > article:nth-child(1) {
+  background: var(--tv-mint);
+  border: 1px solid #a7f3d0;
+}
+.marketing .journey-grid > article:nth-child(2) {
+  background: var(--tv-green-deep);
+  border: 1px solid var(--tv-green-deep);
+}
+.marketing.marketing .journey-grid > article:nth-child(2) :is(h2, h3) { color: #fff; }
+.marketing.marketing .journey-grid > article:nth-child(2) p { color: #c8eedd; }
+.marketing.marketing .journey-grid > article:nth-child(2) .journey-timeline li { border-top-color: #ffffff2e; }
+.marketing.marketing .journey-grid > article:nth-child(2) .journey-timeline li > span { color: #6ee7b7; }
+
+/* Safety: support note as a green callout */
+.marketing .support-boundary {
+  background: var(--tv-mint);
+  border: 1px solid #a7f3d0;
+  border-left: 5px solid var(--tv-green);
+  border-radius: 14px;
+  padding: 28px 32px;
+  margin-top: 40px;
+}
+
+/* Download page: green panel behind the app buttons and phone */
+.marketing .download-page {
+  background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 70%);
+  border: 1px solid #a7f3d0;
+  border-radius: 24px;
+  padding: 56px 48px;
+  margin-top: 24px;
+  margin-bottom: 40px;
+}
+
+/* About: mission and vision as green cards */
+.marketing .mission-editorial > div { gap: 28px; }
+.marketing .mission-editorial article {
+  background: var(--tv-mint);
+  border: 1px solid #a7f3d0;
+  border-top: 4px solid var(--tv-green);
+  border-radius: 14px;
+  padding: 28px 30px;
+}
+
+@media (max-width: 760px) {
+  .marketing .page-intro,
+  .marketing .download-page { padding: 32px 24px; border-radius: 18px; }
+  .marketing .journey-grid > article { padding: 26px; }
+  .marketing .feature-rows > article { padding: 22px; }
+  .marketing .support-boundary { padding: 22px; }
+}
+
+/* ===== Navbar "Download App" button: light sweep + arrow flick on hover ===== */
+.marketing .nav-download {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.marketing .nav-download::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .marketing .nav-download:hover {
+    background: #12c08b;
+    box-shadow: 0 10px 26px rgba(16, 185, 129, 0.45);
+  }
+  .marketing .nav-download:hover::after {
+    animation: tv-sweep 0.7s ease;
+  }
+  .marketing .nav-download:hover svg {
+    animation: tv-arrow-flick 0.55s ease;
+  }
+}
+@keyframes tv-sweep {
+  from { left: -60%; }
+  to { left: 125%; }
+}
+@keyframes tv-arrow-flick {
+  0% { transform: translate(0, 0); opacity: 1; }
+  45% { transform: translate(10px, -10px); opacity: 0; }
+  46% { transform: translate(-10px, 10px); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* ===== Contact page ===== */
+
+/* Header becomes the same soft green panel as the other inner pages */
+.marketing .site-page-hero {
+  background: linear-gradient(135deg, #d1fae5 0%, #ecfdf5 70%);
+  border: 1px solid #a7f3d0;
+  border-radius: 24px;
+  padding: 56px 48px;
+  margin-top: 24px;
+}
+
+/* Left column: pill-style links, rounded photo */
+.marketing .contact-grid .site-text-link {
+  background: var(--tv-mint);
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  padding: 8px 18px;
+  margin: 4px 0;
+  font-weight: 600;
+}
+.marketing .contact-grid .site-text-link:hover { background: #d1fae5; text-decoration: none; }
+.marketing .contact-photo { box-shadow: 0 14px 34px #10b9812e; }
+
+/* Form card */
+.marketing .contact-form {
+  background: linear-gradient(180deg, #ecfdf5 0, #ffffff 200px);
+  border: 1px solid #a7f3d0;
+  border-top: 5px solid var(--tv-green);
+  border-radius: 20px;
+  padding: 36px;
+  box-shadow: 0 18px 44px #10b9811f;
+}
+.marketing.marketing .contact-form h2 { color: var(--tv-green-deep); }
+.marketing .contact-form .field { color: #064e3b; }
+.marketing .contact-form :is(input, select, textarea) {
+  background: #fff;
+  border: 1px solid #a7f3d0;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.marketing .contact-form :is(input, select, textarea):hover { border-color: #6ee7b7; }
+.marketing .contact-form :is(input, select, textarea):focus {
+  border-color: var(--tv-green);
+  box-shadow: 0 0 0 4px #10b98126;
+}
+.marketing .contact-form .site-button { width: 100%; margin-top: 10px; }
+.marketing .contact-form .site-button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+@media (max-width: 760px) {
+  .marketing .site-page-hero { padding: 32px 24px; border-radius: 18px; }
+  .marketing .contact-form { padding: 24px; }
+}
+
+/* ===== New photography: keep faces in frame when images are cropped ===== */
+/* marketing.css pushed the old driver photo to the left; the new driver sits right of centre */
+.marketing .editorial-photo.photo-driver img { object-position: 62% center; }
+.marketing .editorial-photo.photo-passenger img { object-position: 60% center; }
+
+/* ===== Mobile menu: deep green, big white type ===== */
+.marketing .mobile-menu-backdrop {
+  background: rgba(2, 44, 34, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.marketing .mobile-menu-panel {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.38), transparent 52%),
+    linear-gradient(165deg, #065f46 0%, #064e3b 45%, #022c22 100%);
+  border: 1px solid rgba(110, 231, 183, 0.25);
+  border-radius: 28px;
+  padding-bottom: 20px;
+  box-shadow: 0 28px 70px rgba(2, 44, 34, 0.55);
+  color: #fff;
+}
+
+/* "EXPLORE TRIVIA" and the close button */
+.marketing.marketing .mobile-menu-title > span {
+  color: #6ee7b7;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+.marketing .mobile-menu-panel button {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+/* Main links: big white type with thin dividers */
+.marketing.marketing .mobile-menu-panel nav > div:not(.mobile-secondary-links) > a {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  padding: 9px 4px;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: transparent;
+  box-shadow: none;
+}
+.marketing.marketing .mobile-menu-panel nav > div:not(.mobile-secondary-links) > a:active {
+  color: #6ee7b7;
+}
+.marketing.marketing .mobile-menu-panel nav > div:not(.mobile-secondary-links) > a[aria-current="page"] {
+  color: #6ee7b7;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Index numbers: small circles, filled green on the current page */
+.marketing.marketing .mobile-link-index {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #a7f3d0;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.marketing .mobile-menu-panel a[aria-current="page"] .mobile-link-index {
+  background: #10b981;
+  color: #052e22;
+}
+
+/* Secondary links as outlined pills */
+.marketing .mobile-secondary-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.marketing.marketing .mobile-secondary-links > a {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  padding: 8px 14px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Download button and tagline */
+.marketing .mobile-menu-panel .site-button {
+  position: static;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 16px;
+  background: #10b981;
+  border-color: #10b981;
+  color: #052e22;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.45);
+}
+.marketing.marketing .mobile-menu-panel > p {
+  text-align: center;
+  margin: 14px 0 0;
+  color: #6ee7b7;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Short phone screens: tighten so everything fits */
+@media (max-height: 700px) {
+  .marketing.marketing .mobile-menu-panel nav > div:not(.mobile-secondary-links) > a {
+    font-size: 1.25rem;
+    padding: 7px 4px;
+  }
+  .marketing .mobile-menu-panel .site-button { min-height: 48px; margin-top: 12px; }
+}
+
+/* ===== Mobile menu animation (plays every time the menu opens; slower version) ===== */
+
+/* Slow drifting glow in the panel background */
+.marketing .mobile-menu-panel {
+  background-size: 170% 170%, 100% 100%;
+  background-position: 0% 0%, 0 0;
+  animation: tv-menu-glow 14s ease-in-out infinite alternate;
+}
+
+/* Close icon spins in */
+.marketing .mobile-menu-panel .mobile-menu-title button svg {
+  animation: tv-menu-spin 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+}
+.marketing .mobile-menu-panel .mobile-menu-title button:active { transform: rotate(90deg); }
+
+/* Links slide in from the left, one after another; number badges pop in after them */
+.marketing .mobile-menu-panel nav > div:not(.mobile-secondary-links) > a {
+  animation: tv-menu-link 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.marketing .mobile-menu-panel .mobile-link-index {
+  animation: tv-menu-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.marketing .mobile-menu-panel nav > div:nth-child(1) > a { animation-delay: 0.35s; }
+.marketing .mobile-menu-panel nav > div:nth-child(1) .mobile-link-index { animation-delay: 0.65s; }
+.marketing .mobile-menu-panel nav > div:nth-child(2) > a { animation-delay: 0.48s; }
+.marketing .mobile-menu-panel nav > div:nth-child(2) .mobile-link-index { animation-delay: 0.78s; }
+.marketing .mobile-menu-panel nav > div:nth-child(3) > a { animation-delay: 0.61s; }
+.marketing .mobile-menu-panel nav > div:nth-child(3) .mobile-link-index { animation-delay: 0.91s; }
+.marketing .mobile-menu-panel nav > div:nth-child(4) > a { animation-delay: 0.74s; }
+.marketing .mobile-menu-panel nav > div:nth-child(4) .mobile-link-index { animation-delay: 1.04s; }
+.marketing .mobile-menu-panel nav > div:nth-child(5) > a { animation-delay: 0.87s; }
+.marketing .mobile-menu-panel nav > div:nth-child(5) .mobile-link-index { animation-delay: 1.17s; }
+.marketing .mobile-menu-panel nav > div:nth-child(6) > a { animation-delay: 1.0s; }
+.marketing .mobile-menu-panel nav > div:nth-child(6) .mobile-link-index { animation-delay: 1.3s; }
+
+/* The current page's badge gently pulses */
+.marketing .mobile-menu-panel a[aria-current="page"] .mobile-link-index {
+  animation:
+    tv-menu-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s both,
+    tv-menu-ring 2.8s ease-out 2s infinite;
+}
+
+/* Pills fade up */
+.marketing .mobile-secondary-links > a { animation: tv-menu-rise 0.7s ease both; }
+.marketing .mobile-secondary-links > a:nth-child(1) { animation-delay: 1.25s; }
+.marketing .mobile-secondary-links > a:nth-child(2) { animation-delay: 1.37s; }
+.marketing .mobile-secondary-links > a:nth-child(3) { animation-delay: 1.49s; }
+.marketing .mobile-secondary-links > a:nth-child(4) { animation-delay: 1.61s; }
+
+/* Download button rises in, then glows softly; its arrow nudges */
+.marketing .mobile-menu-panel .site-button {
+  animation:
+    tv-menu-rise 0.7s ease 1.6s both,
+    tv-menu-glow-btn 3.4s ease-in-out 2.4s infinite;
+}
+.marketing .mobile-menu-panel .site-button svg {
+  animation: tv-menu-arrow 2.4s ease-in-out 2.6s infinite;
+}
+
+/* Tagline fades up last */
+.marketing .mobile-menu-panel > p { animation: tv-menu-rise 0.7s ease 1.9s both; }
+
+@keyframes tv-menu-glow { from { background-position: 0% 0%, 0 0; } to { background-position: 100% 60%, 0 0; } }
+@keyframes tv-menu-spin { from { opacity: 0; transform: rotate(-90deg) scale(0.5); } to { opacity: 1; transform: none; } }
+@keyframes tv-menu-link { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+@keyframes tv-menu-pop { from { opacity: 0; transform: scale(0.3); } to { opacity: 1; transform: none; } }
+@keyframes tv-menu-ring { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); } 100% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); } }
+@keyframes tv-menu-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes tv-menu-glow-btn {
+  0%, 100% { box-shadow: 0 10px 26px rgba(16, 185, 129, 0.45); }
+  50% { box-shadow: 0 14px 36px rgba(52, 211, 153, 0.8); }
+}
+@keyframes tv-menu-arrow { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(3px, -3px); } }
+
+/* ===== Navbar: shared green details on laptop and phone ===== */
+
+/* The floating bar (same pill on laptop and phone): soft mint tint, green edge and glow */
+.marketing .site-header .site-nav {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(236, 253, 245, 0.92));
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 10px 30px rgba(16, 185, 129, 0.18);
+}
+.marketing .site-header.is-scrolled .site-nav {
+  box-shadow: 0 14px 34px rgba(16, 185, 129, 0.28);
+}
+
+/* Laptop links: rounded pills, soft green on hover, solid light green for the current page */
+.marketing .site-nav .desktop-navigation > a,
+.marketing .site-nav .dropdown-trigger {
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+.marketing .site-nav .desktop-navigation > a::before,
+.marketing .site-nav .desktop-navigation > a::after {
+  display: none; /* replaces the old underline on the current page */
+}
+.marketing .site-nav .desktop-navigation > a {
+  border-bottom: 0;
+  box-shadow: none;
+}
+.marketing .site-nav .desktop-navigation > a:hover,
+.marketing .site-nav .dropdown-trigger:hover {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+.marketing .site-nav .desktop-navigation > a[aria-current="page"] {
+  background: #d1fae5;
+  color: #064e3b;
+  font-weight: 600;
+}
+
+/* Phone menu: the current page gets the same green pill */
+.marketing.marketing .mobile-menu-panel nav > div:not(.mobile-secondary-links) > a[aria-current="page"] {
+  background: rgba(16, 185, 129, 0.2);
+  border-radius: 14px;
+  border-bottom-color: transparent;
+  padding-left: 12px;
+  padding-right: 12px;
+}
